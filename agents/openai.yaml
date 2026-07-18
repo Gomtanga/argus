@@ -1,0 +1,4 @@
+interface:
+  display_name: "Argus Research"
+  short_description: "Evidence-audited deep web research with traceable citations"
+  default_prompt: "Use $argus to research this question with the appropriate Compact, Standard, or Audit output mode."
