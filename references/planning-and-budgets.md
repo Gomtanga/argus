@@ -20,6 +20,9 @@ dimensions: []
 exclusions: []
 task_shape: implementation | architecture-comparison | research-recommendation
 output_mode: compact | standard | audit
+decision_risk: low | moderate | high
+action_reversibility: easy | costly | hard
+required_reviewer: "none, owner, clinician, attorney, licensed engineer, AHJ, etc."
 ```
 
 If an important field is ambiguous, search briefly to determine whether the ambiguity can be resolved from context. Ask the user only when different interpretations would materially change the result.
@@ -51,6 +54,10 @@ Score each axis independently from 0 to 3.
 
 Record the vector as `(breadth, nesting, exploration)`. Do not collapse it too early into one score: `(3,0,0)` benefits from parallel breadth, while `(0,3,0)` benefits from sequential dependency checks.
 
+Risk and reversibility are separate gates, not fourth and fifth complexity axes.
+A narrow legal, medical, production, or destructive question can be `(0,0,0)`
+and still require high-risk controls.
+
 ## Effort policy
 
 | Pattern | Default plan |
@@ -61,6 +68,8 @@ Record the vector as `(breadth, nesting, exploration)`. Do not collapse it too e
 | Breadth 3 with independent branches | Consider parallel workers |
 | Nesting 3 | Keep one orchestrator; resolve prerequisites before downstream branches |
 | Exploration 3 | Spend early effort on vocabulary, entity resolution, and source mapping |
+| Moderate risk or costly reversal | Add challenge evidence and an explicit rollback/reversal checkpoint |
+| High risk or hard reversal | Seek controlling local authority, directness and harms evidence, and identify the required professional/AHJ review boundary |
 
 Allocate effort by **claim importance × uncertainty × expected decision impact**. A minor background fact should not receive more verification work than the claim driving the recommendation.
 
@@ -71,10 +80,13 @@ Research objective:
 As-of date:
 Entity-Version Lock:
 Complexity vector: (B, N, E)
+Decision risk / reversibility:
+Required reviewer:
 
 Decisive claims:
-1. ...
-2. ...
+1. Fact: ...
+2. Inference: ...
+3. Proposal: ...
 
 Branches:
 - Canonical/current-state evidence
@@ -127,6 +139,11 @@ Stop when all are true:
 - another search is unlikely to change the conclusion;
 - two consecutive targeted passes add no decision-relevant evidence;
 - the selected output mode can be completed honestly.
+- implementation status is not overstated and applicable state/failure
+  invariants have been checked;
+- architecture and recommendation proposals have validation and reversal
+  conditions;
+- high-risk work states the controlling-authority gap and required reviewer.
 
 Continue when any are true:
 

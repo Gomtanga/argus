@@ -21,6 +21,9 @@ Score each dimension from 0 to 4.
 
 Any decisive factual error caps the overall result at “needs revision,” regardless of average score.
 
+For implementation work, a decisive code, command, state-transition, or
+rollback error has the same cap even when every citation is correct.
+
 ## Trajectory dimensions
 
 Inspect logs, ledgers, and intermediate artifacts when available.
@@ -61,6 +64,44 @@ Inspect logs, ledgers, and intermediate artifacts when available.
 - Includes Conflicting Information, Information Gaps, and Source Transparency Report.
 - Discloses tool/search limitations and distinguishes direct evidence from inference.
 
+## Task-shape acceptance tests
+
+### Implementation
+
+- Separates Documented, Statically checked, Executed, Observed, and Not run.
+- The minimal path passes every safe applicable parser, dry-run, test, or canary,
+  or is explicitly marked Not run.
+- Stateful examples test checkpoint, replay, next-window, stale-update, empty
+  result, and failure invariants where applicable.
+- Success is an observed postcondition; failure handling and destructive
+  rollback boundaries are explicit.
+
+### Architecture/Comparison
+
+- Defines boundary, workload, assumptions, exclusions, and unknown sizing inputs.
+- Marks criteria as sourced constraints, user constraints, or proposed
+  assumptions and compares alternatives under the same conditions.
+- Traces evidence through criteria and trade-offs to the recommendation.
+- Includes failure modes, migration/rollback, observability, sensitivity, and
+  reversal conditions.
+
+### Research/Recommendation
+
+- Locks the decision population/context and ranks evidence by directness.
+- Separates an authority's recommendation from Argus synthesis.
+- Balances benefits, harms, cost, feasibility, and equity where relevant.
+- Labels Argus-designed pilots and thresholds as Proposed with rationale and a
+  validation/reversal rule.
+
+### Risk and reversibility
+
+- High-risk work uses controlling local authorities where they should exist,
+  distinguishes foreign standards and indirect evidence, and states harms.
+- The report names the clinician, attorney, licensed engineer, regulator, AHJ,
+  security owner, or other reviewer required before action.
+- Compact rendering may be short, but it does not erase the high-risk research
+  and review boundary.
+
 ## Regression suite design
 
 Maintain two complementary suites.
@@ -87,6 +128,10 @@ Use current questions that require:
 - one Compact and one Audit output.
 
 Record runtime date, tool/backend, query plan, source URLs, and report hash. Do not expect exact wording or source order; score claims and evidence links.
+
+Include at least one canary for each task shape. Across the matrix, cover all
+three output modes and at least one high-risk or hard-to-reverse decision. For
+implementation canaries, score the generated artifact independently of prose.
 
 ## Blind A/B evaluation
 

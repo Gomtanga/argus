@@ -59,6 +59,7 @@ Use a table, structured scratchpad, or JSON. One row equals one atomic claim.
 |---|---|
 | `claim_id` | stable identifier such as `C01` |
 | `claim` | exact atomic proposition |
+| `claim_kind` | `fact`, `inference`, or `proposal` |
 | `importance` | decisive, supporting, or context |
 | `entity` | canonical subject |
 | `version` | version/build/edition |
@@ -91,6 +92,7 @@ Example JSON accepted by `scripts/validate_report.py`:
     {
       "claim_id": "C01",
       "claim": "Example Model 2.1 was released on 2030-01-10.",
+      "claim_kind": "fact",
       "importance": "decisive",
       "entity": "Example Model",
       "version": "2.1",
@@ -111,6 +113,18 @@ Example JSON accepted by `scripts/validate_report.py`:
   "metrics": []
 }
 ```
+
+### Inferences and proposals
+
+- An `inference` cites the decisive sourced premise, uses
+  `verification_state: Speculative` when evidence does not directly state the
+  conclusion, and puts the reasoning boundary in `support`.
+- A `proposal` may cite evidence that motivates it, but the citation must not
+  imply that the source prescribed the proposal. Record rationale, validation,
+  and reversal/stop conditions in `support` or an attached Decision Card.
+- In high-risk work, every decisive ledger claim should include `claim_kind` so
+  an authority's statement cannot be silently converted into an Argus
+  recommendation.
 
 ## Metric Fact Card
 

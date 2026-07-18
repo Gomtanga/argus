@@ -3,9 +3,15 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Agent Skills](https://img.shields.io/badge/standard-Agent%20Skills-blue)](https://agentskills.io/specification)
 [![Codex + OpenCode](https://img.shields.io/badge/clients-Codex%20%7C%20OpenCode-4c8bf5)]()
-[![Version](https://img.shields.io/badge/version-5.0.0-brightgreen)]()
+[![Version](https://img.shields.io/badge/version-5.1.0-brightgreen)]()
 
 Argus는 최신성·비교·추천·벤치마크처럼 단순 검색으로는 신뢰하기 어려운 질문을 위해 만든 심층 웹 리서치 스킬입니다. v5는 검색 횟수 중심의 고정 4단계 절차를 **주장 단위 증거 감사**와 **적응형 연구 예산**으로 교체했습니다.
+
+v5.1은 여섯 개 교차 도메인 forward test에서 확인된 결함을 반영해
+구현·아키텍처·추천을 서로 다른 정확성 계약으로 검증합니다. 특히
+문서에서 찾은 코드와 실제 실행 결과를 분리하고, 아키텍처 권고의
+반전 조건, Argus가 제안한 정책 임계값, 고위험 의사결정의 전문 검토
+경계를 명시합니다.
 
 핵심 목표는 “출처가 많은 답”이 아니라 다음 질문에 답할 수 있는 보고서입니다.
 
@@ -26,6 +32,22 @@ Argus는 최신성·비교·추천·벤치마크처럼 단순 검색으로는 �
 7. **독립 Citation Audit** — 인용 존재 여부가 아니라 entailment, completeness, source-role fit을 검사합니다.
 8. **Trajectory + Web Security Audit** — 조사 경로와 프롬프트 인젝션/검색 조작 대응을 함께 평가합니다.
 9. **3단계 출력 모드** — 질문의 위험도와 사용 목적에 맞춰 Compact, Standard, Audit로 렌더링합니다.
+
+## v5.1 교차 도메인 보강
+
+- **Implementation 상태 계약** — Documented, Statically checked, Executed,
+  Observed, Not run을 구분하고 상태형 파이프라인의 checkpoint/replay
+  불변식을 확인합니다.
+- **Architecture Decision Card** — 경계·가정·품질속성·실패모드와 함께
+  어떤 조건에서 권고가 뒤집히는지 기록합니다.
+- **Recommendation provenance** — 외부 기관 권고와 Argus synthesis,
+  출처가 있는 기준과 Argus가 제안한 임계값을 분리합니다.
+- **Risk/reversibility gate** — 의료·법률·재무·안전·핵심 인프라의
+  통제기관, 직접성, 위해, 가역성, 필수 검토자를 별도 점검합니다.
+- **Shape-aware validator** — 굵은 pseudo-heading과 결합 섹션을 인식하고,
+  표 안의 미인용 수치, Compact 길이, Python/JSON fence 구문,
+  shape/risk 필수 섹션, state-test 증거, stale upsert/checkpoint/terminal-cursor
+  위험을 검사하고 JSON 출력에 최종 보고서 SHA-256을 남깁니다.
 
 ## 출력 모드
 
@@ -85,6 +107,7 @@ argus/
 │   └── openai.yaml
 ├── references/
 │   ├── planning-and-budgets.md
+│   ├── task-shape-contracts.md
 │   ├── evidence-ledger.md
 │   ├── citation-audit.md
 │   ├── evaluation-rubric.md
@@ -94,21 +117,34 @@ argus/
 │   └── validate_report.py
 ├── tests/
 │   └── test_validate_report.py
+├── evaluations/
+│   └── 2026-07-cross-domain.md
 ├── LICENSE
 └── README.md
 ```
 
 루트 `SKILL.md`는 라우터와 필수 규칙만 담고, 세부 절차는 한 단계 아래 `references/`에서 필요할 때 읽습니다. 이는 Agent Skills의 progressive disclosure 구조와 Codex/OpenCode 양쪽에 맞습니다.
 
+교차 도메인 forward test, 독립 채점, 실패 재현과 잔존 한계는
+[2026-07 cross-domain evaluation](evaluations/2026-07-cross-domain.md)에 기록했습니다.
+
 ## 보고서 검증
 
 ```bash
 python3 scripts/validate_report.py report.md --mode standard
-python3 scripts/validate_report.py report.md --mode audit --ledger ledger.json --strict
+python3 scripts/validate_report.py report.md --mode standard \
+  --shape implementation --risk moderate --strict
+python3 scripts/validate_report.py report.md --mode audit --shape research \
+  --risk high --ledger ledger.json --strict
 python3 -m unittest discover -s tests -v
 ```
 
-검증기는 클릭 불가능한 `[web:N]`, 참조 번호 재매핑, Audit 필수 섹션, ledger 필드/URL 불일치, 흔한 API 키 노출을 찾습니다. 인용이 실제로 주장을 뒷받침하는지는 자동 정규식만으로 판단할 수 없으므로 [citation-audit.md](references/citation-audit.md)의 의미 검사를 함께 수행해야 합니다.
+검증기는 클릭 불가능한 `[web:N]`, 참조 번호 재매핑, Audit/shape/risk
+필수 섹션, 표 안의 미인용 수치, Compact 길이, Python/JSON fence 구문,
+ledger 필드/URL 불일치, 흔한 API 키 노출을 찾습니다. 인용이 실제로
+주장을 뒷받침하는지 또는 코드가 올바른 상태 전이를 구현하는지는
+정규식과 파서만으로 판단할 수 없으므로 [citation-audit.md](references/citation-audit.md)와
+[task-shape-contracts.md](references/task-shape-contracts.md)의 의미·실행 검사를 함께 수행해야 합니다.
 
 ## 호환성 원칙
 
@@ -117,6 +153,9 @@ python3 -m unittest discover -s tests -v
 - 참조는 루트에서 한 단계 깊이만 사용합니다.
 - 클라이언트 전용 설정은 핵심 스킬과 분리합니다.
 - API 키, 쿠키, `.env`, Firecrawl 캐시는 저장소에 포함하지 않습니다.
+- v5.1 릴리스 트리는 Agent Skills 구조 검증과 OpenCode 1.17.4의
+  `skills.paths` 탐색으로 확인했습니다. 모델 제공자 실행 가능 여부는
+  스킬 형식 호환성과 별도로 취급합니다.
 
 ## 라이선스
 
