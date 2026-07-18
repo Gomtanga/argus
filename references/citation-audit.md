@@ -11,6 +11,9 @@ A citation audit checks claim-evidence fit, not just whether links exist. Run it
 - Cite the source itself, not a search result page or an AI-generated summary.
 - Prefer deep links to the exact release note, documentation page, paper, dataset, or table.
 - If a source supports only part of a sentence, split the sentence or add separate citations.
+- Do not attach a citation to an Argus-designed threshold, architecture, or
+  policy in a way that implies the source prescribed it. Label the proposal and
+  cite only its factual premises.
 
 ## Atomic claim pass
 
@@ -39,6 +42,11 @@ Score each decisive claim:
 3. **Source-role fit:** the source is appropriate for this kind of claim.
 4. **Identity fit:** entity, version, date, region, unit, and setting match.
 5. **Link integrity:** URL is accessible/canonical and reference mapping is consistent.
+
+Also classify the claim as **Fact**, **Inference**, or **Proposal**. For
+implementation claims, record whether the artifact was merely **Documented**,
+**Statically checked**, **Executed**, or **Observed**. Citation correctness does
+not establish runtime correctness.
 
 Use `pass`, `qualify`, `replace`, or `remove` as the disposition. A source can be trustworthy yet fail entailment for a particular claim.
 
@@ -101,7 +109,8 @@ Run:
 
 ```bash
 python3 scripts/validate_report.py REPORT.md --mode standard
-python3 scripts/validate_report.py REPORT.md --mode audit --ledger LEDGER.json
+python3 scripts/validate_report.py REPORT.md --mode audit --shape research \
+  --risk high --ledger LEDGER.json
 ```
 
 The script catches structural and mapping defects. It cannot judge semantic entailment; a human or model audit must still open and inspect decisive sources.
